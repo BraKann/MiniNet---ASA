@@ -1,0 +1,76 @@
+
+@startuml
+title MiniNet - Vue ACME simplifiée
+skinparam shadowing false
+skinparam componentStyle rectangle
+
+component "Client/UI" as Client {
+  portout "toUser" as cUser
+  portout "toFriend" as cFriend
+  portout "toPost" as cPost
+  portout "toMessage" as cMessage
+  portout "toNotif" as cNotif
+}
+
+component "UserManager" as User {
+  portin "api" as uApi
+  portout "store" as uStore
+}
+
+component "FriendManager" as Friend {
+  portin "api" as fApi
+  portout "userLookup" as fUser
+  portout "store" as fStore
+}
+
+component "PostManager" as Post {
+  portin "api" as pApi
+  portout "friendLookup" as pFriend
+  portout "store" as pStore
+  portout "emit" as pEmit
+}
+
+component "MessageService" as Message {
+  portin "api" as mApi
+  portout "userLookup" as mUser
+  portout "store" as mStore
+  portout "emit" as mEmit
+  portout "send" as mSend
+}
+
+component "NotificationService" as Notif {
+  portin "api" as nApi
+  portin "onEvent" as nEvent
+  portout "store" as nStore
+}
+
+component "Storage" as Storage {
+  portin "repo" as repo
+  portin "inbox" as inbox
+}
+
+' Appels synchrones
+cUser --> uApi : ProcCallT
+cFriend --> fApi : ProcCallT
+cPost --> pApi : ProcCallT
+cMessage --> mApi : ProcCallT
+cNotif --> nApi : ProcCallT
+
+fUser --> uApi : ProcCallT
+pFriend --> fApi : ProcCallT
+mUser --> uApi : ProcCallT
+
+uStore --> repo : ProcCallT
+fStore --> repo : ProcCallT
+pStore --> repo : ProcCallT
+mStore --> repo : ProcCallT
+nStore --> repo : ProcCallT
+
+' Événements
+pEmit --> nEvent : EventT
+mEmit --> nEvent : EventT
+
+' Communication asynchrone
+mSend --> inbox : AsyncT
+
+@enduml

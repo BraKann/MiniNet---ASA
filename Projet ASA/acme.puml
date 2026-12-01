@@ -1,0 +1,98 @@
+@startuml
+title MiniNet - Vue ACME : composants, ports, connecteurs, rôles
+skinparam shadowing false
+component "Client/UI" as ClientUI {
+  rectangle "toUser" as ClientUI_toUser #FEF9C3
+  rectangle "toFriend" as ClientUI_toFriend #FEF9C3
+  rectangle "toPost" as ClientUI_toPost #FEF9C3
+  rectangle "toMessage" as ClientUI_toMessage #FEF9C3
+  rectangle "toNotif" as ClientUI_toNotif #FEF9C3
+}
+component "UserManager" as UserManager {
+  rectangle "api" as UserManager_api #BBF7D0
+  rectangle "store" as UserManager_store #FEF9C3
+}
+component "FriendManager" as FriendManager {
+  rectangle "api" as FriendManager_api #BBF7D0
+  rectangle "userLookup" as FriendManager_userLookup #FEF9C3
+  rectangle "store" as FriendManager_store #FEF9C3
+}
+component "PostManager" as PostManager {
+  rectangle "api" as PostManager_api #BBF7D0
+  rectangle "friendLookup" as PostManager_friendLookup #FEF9C3
+  rectangle "store" as PostManager_store #FEF9C3
+  rectangle "emit" as PostManager_emit #FEF9C3
+}
+component "MessageService" as MessageService {
+  rectangle "api" as MessageService_api #BBF7D0
+  rectangle "userLookup" as MessageService_userLookup #FEF9C3
+  rectangle "store" as MessageService_store #FEF9C3
+  rectangle "emit" as MessageService_emit #FEF9C3
+  rectangle "send" as MessageService_send #FEF9C3
+}
+component "NotificationService" as NotificationService {
+  rectangle "api" as NotificationService_api #BBF7D0
+  rectangle "onEvent" as NotificationService_onEvent #BBF7D0
+  rectangle "store" as NotificationService_store #FEF9C3
+}
+component "Storage" as Storage {
+  rectangle "repo" as Storage_repo #BBF7D0
+  rectangle "inbox" as Storage_inbox #BBF7D0
+}
+usecase "pcClientUser\n<<ProcCallT>>" as k_pcClientUser #E5E7EB
+usecase "pcClientFriend\n<<ProcCallT>>" as k_pcClientFriend #E5E7EB
+usecase "pcClientPost\n<<ProcCallT>>" as k_pcClientPost #E5E7EB
+usecase "pcClientMessage\n<<ProcCallT>>" as k_pcClientMessage #E5E7EB
+usecase "pcClientNotif\n<<ProcCallT>>" as k_pcClientNotif #E5E7EB
+usecase "pcFriendUser\n<<ProcCallT>>" as k_pcFriendUser #E5E7EB
+usecase "pcPostFriend\n<<ProcCallT>>" as k_pcPostFriend #E5E7EB
+usecase "pcMessageUser\n<<ProcCallT>>" as k_pcMessageUser #E5E7EB
+usecase "pcUserStore\n<<ProcCallT>>" as k_pcUserStore #E5E7EB
+usecase "pcFriendStore\n<<ProcCallT>>" as k_pcFriendStore #E5E7EB
+usecase "pcPostStore\n<<ProcCallT>>" as k_pcPostStore #E5E7EB
+usecase "pcMessageStore\n<<ProcCallT>>" as k_pcMessageStore #E5E7EB
+usecase "pcNotifStore\n<<ProcCallT>>" as k_pcNotifStore #E5E7EB
+usecase "evtPost\n<<EventT>>" as k_evtPost #FFEDD5
+usecase "evtMessage\n<<EventT>>" as k_evtMessage #FFEDD5
+usecase "msgQueue\n<<AsyncT>>" as k_msgQueue #DCFCE7
+ClientUI_toUser -[#6b7280]-> k_pcClientUser : caller
+UserManager_api -[#6b7280]-> k_pcClientUser : called
+ClientUI_toFriend -[#6b7280]-> k_pcClientFriend : caller
+FriendManager_api -[#6b7280]-> k_pcClientFriend : called
+ClientUI_toPost -[#6b7280]-> k_pcClientPost : caller
+PostManager_api -[#6b7280]-> k_pcClientPost : called
+ClientUI_toMessage -[#6b7280]-> k_pcClientMessage : caller
+MessageService_api -[#6b7280]-> k_pcClientMessage : called
+ClientUI_toNotif -[#6b7280]-> k_pcClientNotif : caller
+NotificationService_api -[#6b7280]-> k_pcClientNotif : called
+FriendManager_userLookup -[#6b7280]-> k_pcFriendUser : caller
+UserManager_api -[#6b7280]-> k_pcFriendUser : called
+PostManager_friendLookup -[#6b7280]-> k_pcPostFriend : caller
+FriendManager_api -[#6b7280]-> k_pcPostFriend : called
+MessageService_userLookup -[#6b7280]-> k_pcMessageUser : caller
+UserManager_api -[#6b7280]-> k_pcMessageUser : called
+UserManager_store -[#6b7280]-> k_pcUserStore : caller
+Storage_repo -[#6b7280]-> k_pcUserStore : called
+FriendManager_store -[#6b7280]-> k_pcFriendStore : caller
+Storage_repo -[#6b7280]-> k_pcFriendStore : called
+PostManager_store -[#6b7280]-> k_pcPostStore : caller
+Storage_repo -[#6b7280]-> k_pcPostStore : called
+MessageService_store -[#6b7280]-> k_pcMessageStore : caller
+Storage_repo -[#6b7280]-> k_pcMessageStore : called
+NotificationService_store -[#6b7280]-> k_pcNotifStore : caller
+Storage_repo -[#6b7280]-> k_pcNotifStore : called
+PostManager_emit -[#ea580c]-> k_evtPost : emitter
+NotificationService_onEvent -[#ea580c]-> k_evtPost : listener
+MessageService_emit -[#ea580c]-> k_evtMessage : emitter
+NotificationService_onEvent -[#ea580c]-> k_evtMessage : listener
+MessageService_send -[#16a34a]-> k_msgQueue : sender
+Storage_inbox -[#16a34a]-> k_msgQueue : receiver
+legend right
+  |= Couleur |= Connecteur |
+  |<#E5E7EB>| Appel de procédure (ProcCallT) |
+  |<#FFEDD5>| Événement (EventT) |
+  |<#DCFCE7>| Message asynchrone (AsyncT) |
+  |<#BBF7D0>| Port fourni |
+  |<#FEF9C3>| Port requis |
+endlegend
+@enduml

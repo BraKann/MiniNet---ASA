@@ -1,0 +1,25 @@
+# ===== Trois utilisateurs =====
+register alice azerty
+register bob qwerty
+register carol motdepasse
+login alice azerty
+friend add bob
+post Premier message
+logout
+# ===== Carol n'est amie avec personne =====
+login carol motdepasse
+notifs
+feed
+logout
+# ===== Bob voit la publication, puis supprime Alice de ses amis =====
+login bob qwerty
+feed
+friend remove alice
+feed
+post Bob publie
+logout
+# ===== Alice n'est plus amie avec Bob, aucune notification =====
+login alice azerty
+friend list
+notifs
+quit

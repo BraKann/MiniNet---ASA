@@ -1,0 +1,41 @@
+
+@startuml acme_simple
+title MiniNet - Vue ACME globale
+skinparam shadowing false
+skinparam componentStyle rectangle
+
+component "Client/UI" as ClientUI
+component "UserManager" as UserManager
+component "FriendManager" as FriendManager
+component "PostManager" as PostManager
+component "MessageService" as MessageService
+component "NotificationService" as NotificationService
+database "Storage" as Storage
+
+' Interactions du client
+ClientUI --> UserManager
+ClientUI --> FriendManager
+ClientUI --> PostManager
+ClientUI --> MessageService
+ClientUI --> NotificationService
+
+' Dépendances entre services
+FriendManager --> UserManager : Utilisateurs
+PostManager --> FriendManager : Amis
+MessageService --> UserManager : Utilisateurs
+
+' Accès au stockage
+UserManager --> Storage
+FriendManager --> Storage
+PostManager --> Storage
+MessageService --> Storage
+NotificationService --> Storage
+
+' Notifications événementielles
+PostManager ..> NotificationService : EventT
+MessageService ..> NotificationService : EventT
+
+' Messagerie asynchrone
+MessageService ..> Storage : AsyncT
+
+@enduml

@@ -1,0 +1,23 @@
+# ===== Commande sans etre connecte =====
+feed
+# ===== Inscription invalide =====
+register al x
+register alice azerty
+register alice autre
+# ===== Connexion =====
+login alice mauvais
+login zoe azerty
+login alice azerty
+whoami
+# ===== Amis =====
+friend add zoe
+friend add alice
+friend list
+# ===== Messages et publications =====
+msg zoe salut
+msg alice
+post
+feed
+# ===== Commande inconnue =====
+foo
+quit

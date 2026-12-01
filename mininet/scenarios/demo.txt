@@ -1,0 +1,23 @@
+# ===== Inscription de deux utilisateurs =====
+register alice azerty
+register bob qwerty
+# ===== Alice se connecte et ajoute Bob en ami =====
+login alice azerty
+friend add bob
+friend list
+# ===== Alice publie : Bob sera notifie (evenement) =====
+post Bonjour MiniNet !
+logout
+# ===== Bob consulte ses notifications et son fil =====
+login bob qwerty
+notifs
+feed
+# ===== Bob repond en prive : livraison par la file asynchrone =====
+msg alice Salut Alice, bien recu !
+pause 200
+logout
+# ===== Alice lit sa boite de reception et ses notifications =====
+login alice azerty
+inbox
+notifs
+quit

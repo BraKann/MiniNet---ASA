@@ -1,0 +1,59 @@
+@startuml
+title MiniNet - Diagramme de composants
+skinparam componentStyle uml2
+skinparam shadowing false
+
+component "Client/UI" as UI
+component UserManager as UM
+component FriendManager as FM
+component PostManager as PM
+component MessageService as MS
+component NotificationService as NS
+component Storage as ST
+queue "File des messages privés" as Q <<message asynchrone>>
+
+interface IUser
+interface IFriend
+interface IPost
+interface IMessage
+interface INotification
+interface IEventListener
+interface IRepository
+
+UM -up- IUser
+FM -up- IFriend
+PM -up- IPost
+MS -up- IMessage
+NS -up- INotification
+NS -up- IEventListener
+ST -up- IRepository
+
+UI -[#6b7280,dashed]down-> IUser : <<appel>>
+UI -[#6b7280,dashed]down-> IFriend : <<appel>>
+UI -[#6b7280,dashed]down-> IPost : <<appel>>
+UI -[#6b7280,dashed]down-> IMessage : <<appel>>
+UI -[#6b7280,dashed]down-> INotification : <<appel>>
+
+FM -[#6b7280,dashed]-> IUser : <<appel>>
+PM -[#6b7280,dashed]-> IFriend : <<appel>>
+MS -[#6b7280,dashed]-> IUser : <<appel>>
+
+UM -[#6b7280,dashed]-> IRepository : <<appel>>
+FM -[#6b7280,dashed]-> IRepository : <<appel>>
+PM -[#6b7280,dashed]-> IRepository : <<appel>>
+MS -[#6b7280,dashed]-> IRepository : <<appel>>
+NS -[#6b7280,dashed]-> IRepository : <<appel>>
+
+PM -[#ea580c]-> IEventListener : <<événement>>
+MS -[#ea580c]-> IEventListener : <<événement>>
+
+MS -[#16a34a]-> Q : envoi
+Q -[#16a34a]-> ST : dépôt
+
+legend right
+  |= Couleur |= Connecteur |
+  |<#6b7280>| Appel de procédure |
+  |<#ea580c>| Événement |
+  |<#16a34a>| Message asynchrone |
+endlegend
+@enduml
